@@ -6,7 +6,7 @@ TODO | NEXT | DOING | DONE | BLOCKED
 | A1–A6 | Nghiên cứu, nền tảng, ASR + stream, phân tích tiếng Nhật, phát âm v0, client Expo/Flutter | P0 | DONE | xem CURRENT_STATE |
 | A7 | Kiểm token hợp lệ thật với backend | P0 | NEXT (user) | `curl -H "Authorization: Bearer $TOKEN" localhost:8090/api/v1/models` → 200 |
 | A8 | Duyệt giấy phép SenseVoice (FunASR v1.1) | P0 | NEXT (user) | D-012 cập nhật |
-| A16 | Push repo lên GitHub private | P0 | BLOCKED: `gh` token hết hạn | `git push -u origin main` OK |
+| A16 | Tạo repo GitHub **public** + push | P0 | BLOCKED: `gh` token hết hạn | `git push -u origin main` OK |
 | A9 | ~100 clip người học (có đồng ý) + nhãn → đo độ nhạy chấm phát âm | P1 | TODO | E-00x |
 | A10 | LLM: sửa ngữ pháp + giải thích (adapter Anthropic/OpenAI-compatible, bộ eval) | P1 | TODO (cần API key) | eval chạy |
 | A11 | Phát âm v1: GOP phoneme CTC + thời lượng mora | P1 | TODO | đo trên A9 |

@@ -5,7 +5,7 @@
 - 104 test pytest xanh (2 dùng model thật nếu có), ruff sạch, `docker compose up` với `.env.example` healthy (read-only, models `:ro`).
 - Đo: E-001 ASR (SenseVoice 8.5 % CER), E-002 độ khắt khe chấm phát âm, E-003 kiểm tra sống — `EXPERIMENT_RESULTS.md`.
 - Client Expo (`examples/expo/ai-client.ts`) chạy thật bằng Node + typecheck trong app; client Dart chạy thật.
-- 2026-11-15: tách thành repo riêng (D-017), commit đầu trên `main`, chưa push.
+- 2026-11-15: tách thành repo riêng (D-017, public), commit trên `main`, chưa push (chờ `gh auth login`).
 
 ## Chưa làm / chưa kiểm
 Token hợp lệ thật (A7), LLM, TTS, pitch accent, giọng người học, tải đồng thời, GPU, triển khai EC2, CI.

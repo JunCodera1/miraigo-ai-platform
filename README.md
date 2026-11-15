@@ -113,3 +113,21 @@ FunASR licence: attribution and keeping the model name required; `JAI_ASR_MODEL=
 switches to Apache-2.0 only), shared rate limiting for more than one replica,
 and a decision on retention of uploaded audio (currently: never stored — files are deleted right
 after decoding).
+
+## Third-party models and data
+
+Model weights are not part of this repository; `scripts/download_models.sh` fetches them from the
+sherpa-onnx releases. Their licences apply to your deployment:
+
+| Model / data | Licence | Obligation |
+|---|---|---|
+| SenseVoice Small (FunAudioLLM / Alibaba, via [FunASR](https://github.com/modelscope/FunASR)) | FunASR Model Open Source License v1.1 | attribute the source and author, keep the model name |
+| ReazonSpeech k2 v2 ([reazon-research](https://huggingface.co/reazon-research/reazonspeech-k2-v2)) | Apache-2.0 | keep notice |
+| Parakeet TDT-CTC 0.6B ja ([NVIDIA](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja)) | CC-BY-4.0 | attribution |
+| Silero VAD | MIT | keep notice |
+| Whisper small (OpenAI, CTranslate2 conversion by Systran) | MIT | keep notice |
+| Moonshine ja (disabled) | Moonshine Community License | non-commercial only — do not enable for commercial use |
+| SudachiPy / SudachiDict (Works Applications) | Apache-2.0 | keep notice |
+| FLEURS (Google), used only for evaluation | CC-BY-4.0 | attribution |
+
+ONNX conversions are by the [k2-fsa/sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) project (Apache-2.0).
