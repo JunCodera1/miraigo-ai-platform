@@ -37,3 +37,6 @@ Theo số đo: SenseVoice tốt hơn cho phiên âm (CER 8.5 % vs 10.0 %, có d�
 
 ## D-017 Tách nền tảng AI ra repo riêng `miraigo-ai-platform` (2026-11-15, user chọn)
 Thay cho vị trí trong D-007. Lý do: deploy độc lập, khác ngôn ngữ/CI (Python vs TS), tránh Metro/tsconfig của app quét venv/model, repo app là của nhóm. Repo public (user chọn 2026-11-15; ban đầu định private). Trước khi công khai đã quét: không có secret, email, đường dẫn cá nhân; backend/app/prototype vốn đã public. Bản sao trong `miraigo-x-p/japanese-ai-platform/` (nhánh `docs/lab-and-ai-platform`) chưa bị xóa — chờ user quyết.
+
+## D-018 Chấm phát âm v0 chưa đủ để báo lỗi chi tiết; ưu tiên v1 âm học (2026-11-19)
+E-004: v0 chỉ bắt ~50–60 % lỗi cố ý, vì ASR tự "sửa" 25–35 % lỗi thành câu đúng. Hệ quả: (1) trong app, v0 chỉ nên dùng như "máy có nghe ra câu bạn đọc không" + gợi ý, không hiển thị như điểm chính xác, không kết luận "bạn đọc đúng"; (2) A11 (chấm âm học bằng model phoneme CTC, không có mô hình ngôn ngữ sửa giùm) lên P0; bộ test E-004 là thước đo bắt buộc cho v1 (mục tiêu: >85 % bắt lỗi, <10 % báo nhầm). Giữ ReazonSpeech cho tuyến phát âm vì ít báo nhầm nhất.

@@ -61,6 +61,9 @@ recogniser that adds punctuation and "repairs" speech is better for transcripts 
 - Long vowels are written `ー` in `expected`/`heard` so とうきょう and とーきょー compare equal.
 - Issue types: `long_vowel_shortened`, `vowel_lengthened`, `sokuon_missing`, `sokuon_added`,
   `n_missing`, `n_added`, `voicing`, `youon`, `vowel`, `consonant`, `mismatch`, `omitted`, `extra_sound`.
+- **Sensitivity (lab E-004): the v0 method catches only about half of clear mistakes**, because the
+  recogniser often outputs the intended word anyway (ときょ → 東京). Present results as hints
+  ("we heard …"), never as proof that a reading was correct.
 - Calibration (lab E-002): correct native read speech scores median 96–99; 86–90 % of native
   utterances score ≥ 90. Treat ≥ 90 as "good" and don't present 80–89 as failure.
 - Silent recording → 422 `AI_AUDIO_EMPTY`; reference without Japanese → 422 `AI_TEXT_NOT_JAPANESE`.

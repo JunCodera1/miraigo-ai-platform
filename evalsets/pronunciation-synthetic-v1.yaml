@@ -1,0 +1,241 @@
+# Synthetic pronunciation test set v1.
+#
+# Each item is a short beginner sentence (N5-N4 level, written for this test set) with:
+#   text:  what the learner is asked to read (the reference shown in the app)
+#   kana:  how it is spoken, in hiragana, particles written as pronounced (は→わ, を→お, へ→え).
+#          This is what the TTS reads for the "correct" version.
+#   errors: deliberate mistakes. Each one replaces `from` with `to` inside `kana` (exactly one
+#          occurrence) and is expected to be flagged on the reference word `word`, with an issue
+#          of type `type` (types as returned by the API).
+#
+# Errors are typical for Vietnamese (and other) learners: shortened long vowels, dropped small っ,
+# voicing mix-ups, つ said as す, dropped ん, and contracted sounds split (きょ→きよ).
+# Sentences avoid words Sudachi reads differently from what learners are taught (九時, 一本, 日本),
+# see lab EXPERIMENT_RESULTS E-004.
+# Labels are exact by construction: we know where the mistake is because we put it there.
+
+items:
+  - id: s01
+    text: 東京に行きました。
+    kana: とうきょうにいきました
+    errors:
+      - {word: 東京, from: とうきょう, to: ときょ, type: long_vowel_shortened}
+  - id: s02
+    text: 切手を買いました。
+    kana: きっておかいました
+    errors:
+      - {word: 切手, from: きって, to: きて, type: sokuon_missing}
+  - id: s03
+    text: 学校へ行きます。
+    kana: がっこうえいきます
+    errors:
+      - {word: 学校, from: がっこう, to: かっこう, type: voicing}
+      - {word: 学校, from: がっこう, to: がこう, type: sokuon_missing}
+  - id: s04
+    text: 机の上に本があります。
+    kana: つくえのうえにほんがあります
+    errors:
+      - {word: 机, from: つくえ, to: すくえ, type: consonant}
+      - {word: 本, from: ほんが, to: ほが, type: n_missing}
+  - id: s05
+    text: 病院はどこですか。
+    kana: びょういんわどこですか
+    errors:
+      - {word: 病院, from: びょういん, to: びよういん, type: youon}
+      - {word: 病院, from: びょういん, to: びょいん, type: long_vowel_shortened}
+  - id: s06
+    text: おばあさんは元気です。
+    kana: おばあさんわげんきです
+    errors:
+      - {word: ばあ, from: おばあさん, to: おばさん, type: long_vowel_shortened}
+      - {word: 元気, from: げんき, to: けんき, type: voicing}
+  - id: s07
+    text: 時計を見てください。
+    kana: とけいおみてください
+    errors:
+      - {word: 時計, from: とけい, to: とけ, type: long_vowel_shortened}
+  - id: s08
+    text: 雑誌を読みます。
+    kana: ざっしおよみます
+    errors:
+      - {word: 雑誌, from: ざっし, to: ざし, type: sokuon_missing}
+      - {word: 雑誌, from: ざっし, to: さっし, type: voicing}
+  - id: s09
+    text: 先生に会いました。
+    kana: せんせいにあいました
+    errors:
+      - {word: 先生, from: せんせい, to: せせい, type: n_missing}
+      - {word: 先生, from: せんせい, to: せんせ, type: long_vowel_shortened}
+  - id: s10
+    text: 駅まで歩きます。
+    kana: えきまであるきます
+    errors:
+      - {word: 歩き, from: あるき, to: あろき, type: vowel}
+  - id: s11
+    text: 映画を見に行きたいです。
+    kana: えいがおみにいきたいです
+    errors:
+      - {word: 映画, from: えいが, to: えが, type: long_vowel_shortened}
+      - {word: 映画, from: えいが, to: えいか, type: voicing}
+  - id: s12
+    text: 電話番号を教えてください。
+    kana: でんわばんごうおおしえてください
+    errors:
+      - {word: 電話番号, from: でんわ, to: てんわ, type: voicing}
+      - {word: 電話番号, from: ばんごう, to: ばんご, type: long_vowel_shortened}
+  - id: s13
+    text: 夏休みに旅行します。
+    kana: なつやすみにりょこうします
+    errors:
+      - {word: 夏休み, from: なつやすみ, to: なすやすみ, type: consonant}
+      - {word: 旅行, from: りょこう, to: りよこう, type: youon}
+  - id: s14
+    text: 図書館で勉強します。
+    kana: としょかんでべんきょうします
+    errors:
+      - {word: 図書館, from: としょかん, to: としょか, type: n_missing}
+      - {word: 勉強, from: べんきょう, to: べんきょ, type: long_vowel_shortened}
+  - id: s15
+    text: ちょっと待ってください。
+    kana: ちょっとまってください
+    errors:
+      - {word: 待っ, from: まって, to: まて, type: sokuon_missing}
+  - id: s16
+    text: 毎朝コーヒーを飲みます。
+    kana: まいあさこーひーおのみます
+    errors:
+      - {word: コーヒー, from: こーひー, to: こひー, type: long_vowel_shortened}
+  - id: s17
+    text: 新しい車を買いたいです。
+    kana: あたらしいくるまおかいたいです
+    errors:
+      - {word: 車, from: くるま, to: ぐるま, type: voicing}
+  - id: s18
+    text: 日本語の新聞を読みます。
+    kana: にほんごのしんぶんおよみます
+    errors:
+      - {word: 新聞, from: しんぶん, to: しぶん, type: n_missing}
+      - {word: 日本語, from: にほんご, to: にほんこ, type: voicing}
+  - id: s19
+    text: 事務所は三階にあります。
+    kana: じむしょわさんかいにあります
+    errors:
+      - {word: 事務所, from: じむしょ, to: じむしよ, type: youon}
+  - id: s20
+    text: 来週の土曜日は暇です。
+    kana: らいしゅうのどようびわひまです
+    errors:
+      - {word: 来週, from: らいしゅう, to: らいしゅ, type: long_vowel_shortened}
+      - {word: 土曜日, from: どようび, to: とようび, type: voicing}
+  - id: s21
+    text: 弟は大学生です。
+    kana: おとうとわだいがくせいです
+    errors:
+      - {word: 弟, from: おとうと, to: おとと, type: long_vowel_shortened}
+      - {word: 大学生, from: だいがくせい, to: たいがくせい, type: voicing}
+  - id: s22
+    text: 一緒に昼ご飯を食べましょう。
+    kana: いっしょにひるごはんおたべましょう
+    errors:
+      - {word: 一緒, from: いっしょ, to: いしょ, type: sokuon_missing}
+  - id: s23
+    text: 窓を開けてもいいですか。
+    kana: まどおあけてもいいですか
+    errors:
+      - {word: 窓, from: まど, to: まと, type: voicing}
+  - id: s24
+    text: 冷たい水をください。
+    kana: つめたいみずおください
+    errors:
+      - {word: 冷たい, from: つめたい, to: すめたい, type: consonant}
+      - {word: 水, from: みず, to: みす, type: voicing}
+  - id: s25
+    text: 有名な料理を作りました。
+    kana: ゆうめいなりょうりおつくりました
+    errors:
+      - {word: 有名, from: ゆうめい, to: ゆめい, type: long_vowel_shortened}
+      - {word: 作り, from: つくり, to: すくり, type: consonant}
+  - id: s26
+    text: 空港までタクシーで行きます。
+    kana: くうこうまでたくしーでいきます
+    errors:
+      - {word: 空港, from: くうこう, to: くこう, type: long_vowel_shortened}
+  - id: s27
+    text: この靴は少し小さいです。
+    kana: このくつわすこしちいさいです
+    errors:
+      - {word: 靴, from: くつわ, to: くすわ, type: consonant}
+  - id: s28
+    text: 去年、北海道へ行きました。
+    kana: きょねんほっかいどうえいきました
+    errors:
+      - {word: 北海道, from: ほっかいどう, to: ほかいどう, type: sokuon_missing}
+      - {word: 去年, from: きょねん, to: きよねん, type: youon}
+  - id: s29
+    text: 銀行はあそこにあります。
+    kana: ぎんこうわあそこにあります
+    errors:
+      - {word: 銀行, from: ぎんこう, to: きんこう, type: voicing}
+      - {word: 銀行, from: ぎんこう, to: ぎこう, type: n_missing}
+  - id: s30
+    text: 牛乳と切符をください。
+    kana: ぎゅうにゅうときっぷおください
+    errors:
+      - {word: 牛乳, from: ぎゅうにゅう, to: ぎゅにゅう, type: long_vowel_shortened}
+      - {word: 切符, from: きっぷ, to: きぷ, type: sokuon_missing}
+  - id: s31
+    text: 試験はとても難しかったです。
+    kana: しけんわとてもむずかしかったです
+    errors:
+      - {word: 難しかっ, from: しかった, to: しかた, type: sokuon_missing}
+      - {word: 試験, from: しけん, to: しげん, type: voicing}
+  - id: s32
+    text: 両親に手紙を書きます。
+    kana: りょうしんにてがみおかきます
+    errors:
+      - {word: 両親, from: りょうしん, to: りょしん, type: long_vowel_shortened}
+      - {word: 手紙, from: てがみ, to: てかみ, type: voicing}
+  - id: s33
+    text: 部屋の掃除をしました。
+    kana: へやのそうじおしました
+    errors:
+      - {word: 掃除, from: そうじ, to: そじ, type: long_vowel_shortened}
+  - id: s34
+    text: 子供たちが公園で遊んでいます。
+    kana: こどもたちがこうえんであそんでいます
+    errors:
+      - {word: 公園, from: こうえん, to: こえん, type: long_vowel_shortened}
+      - {word: 遊ん, from: あそんで, to: あそで, type: n_missing}
+  - id: s35
+    text: 店員さんに質問しました。
+    kana: てんいんさんにしつもんしました
+    errors:
+      - {word: 質問, from: しつもん, to: しすもん, type: consonant}
+  - id: s36
+    text: 今日は雨が降っています。
+    kana: きょうわあめがふっています
+    errors:
+      - {word: 降っ, from: ふって, to: ふて, type: sokuon_missing}
+      - {word: 今日, from: きょうわ, to: きようわ, type: youon}
+  - id: s37
+    text: 写真を撮ってもいいですか。
+    kana: しゃしんおとってもいいですか
+    errors:
+      - {word: 写真, from: しゃしん, to: しやしん, type: youon}
+      - {word: 撮っ, from: とって, to: とて, type: sokuon_missing}
+  - id: s38
+    text: 来年、東京に留学します。
+    kana: らいねんとうきょうにりゅうがくします
+    errors:
+      - {word: 留学, from: りゅうがく, to: りゅがく, type: long_vowel_shortened}
+  - id: s39
+    text: 妹はピアノが上手です。
+    kana: いもうとわぴあのがじょうずです
+    errors:
+      - {word: 上手, from: じょうず, to: じょず, type: long_vowel_shortened}
+      - {word: 妹, from: いもうと, to: いもと, type: long_vowel_shortened}
+  - id: s40
+    text: 毎日日本語を勉強しています。
+    kana: まいにちにほんごおべんきょうしています
+    errors:
+      - {word: 毎日, from: まいにち, to: まいにす, type: consonant}

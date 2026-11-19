@@ -67,3 +67,32 @@ Server on :8090 (auth=backend) and :8091 (auth=none), real models, real MiraiGo 
 - Docker: `cp .env.example .env && docker compose up -d --build` → healthy, read-only root, models
   mounted `:ro`, 552 MiB; garbage token → 401 (container reaches backend via host.docker.internal).
 - Pronunciation route (D-016) serves from ReazonSpeech; FLEURS clip + own reference → 100/100/100.
+
+## E-004 Does pronunciation scoring catch mistakes? Synthetic test (2026-11-19) [V]
+Setup: `evalsets/pronunciation-synthetic-v1.yaml` — 40 short N5–N4 sentences written for this test,
+64 deliberate mistakes (shortened long vowel, missing っ, voicing, つ→す, missing ん, よう-on split).
+VOICEVOX (speakers 2 and 11, i.e. one female, one male voice) reads the correct kana and each
+mutated kana → 80 correct + 128 error clips, 0.3 s silence padding. Labels exact by construction.
+Checked: VOICEVOX pronounces the injected error (ときょ → moras ト・キョ). Scored with the same
+pipeline as `/pronunciation/evaluate`. Script: `scripts/eval_pronunciation.py`.
+
+| ASR | Error detected on target word | Right error type | ASR "repaired" the mistake | False alarm on correct clip | Mean score correct / with error |
+|---|---|---|---|---|---|
+| ReazonSpeech (current pronunciation primary) | 49.2 % | 42.2 % | 35.2 % | 3.8 % | 99.7 / 93.7 |
+| SenseVoice | 62.5 % | 42.2 % | 31.2 % | 18.8 % | 97.7 / 88.5 |
+| Parakeet | 56.2 % | 43.8 % | 25.0 % | 10.0 % | 98.4 / 91.1 |
+
+By type (ReazonSpeech / SenseVoice / Parakeet, % detected): long vowel 40 / 50 / 48 (n=40),
+っ 35 / 65 / 45 (n=20), voicing 68 / 71 / 75 (n=28), つ→す 29 / 43 / 50 (n=14), ん 67 / 75 / 50 (n=12),
+youon 67 / 100 / 83 (n=12).
+
+Reading:
+- **v0 misses about half of real mistakes.** The main cause is measured, not guessed: in 25–35 % of
+  error clips the recogniser outputs exactly the correct sentence (ときょにいきました → 東京に行きました,
+  がこう → 学校). A text-based scorer cannot see what the recogniser has already corrected.
+- Long vowels and っ — the most common learner errors — are detected least (35–65 %).
+- Trade-off between models: SenseVoice catches more but falsely flags 19 % of correct readings;
+  ReazonSpeech rarely false-alarms (4 %) but misses more.
+- The overall score barely moves (≈ 99 → 94): it must not be shown as a precise grade.
+Limits: synthetic voices (clean, native-like), 2 voices, 128 error clips; real learner speech is
+messier. Treat as an upper bound on how well v0 can do on clear mistakes.

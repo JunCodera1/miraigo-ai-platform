@@ -56,7 +56,7 @@ ignore = ["S101", "S603", "S607", "B008", "E501", "UP046", "UP047", "ASYNC109"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S105", "S106", "S108"]
-"scripts/*" = ["S310", "S108"]
+"scripts/*" = ["S310", "S108", "ASYNC"]
 
 [tool.ruff.format]
 quote-style = "double"
