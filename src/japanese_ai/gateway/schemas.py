@@ -161,6 +161,8 @@ class ChannelOut(CamelModel):
     name: str
     description: str
     captions: Literal["manual", "auto"]
+    category: Literal["podcast", "daily", "lesson", "news"]
+    level: Literal["N5-N4", "N3-N2", "N2-N1"] = Field(description="Approximate level, set by hand")
 
 
 class ChannelVideoOut(CamelModel):
@@ -168,3 +170,5 @@ class ChannelVideoOut(CamelModel):
     title: str
     published_at: str
     thumbnail_url: str
+    views: int | None = None
+    is_short: bool = False

@@ -156,10 +156,15 @@ def test_slow_youtube_times_out(auth):
 
 
 FEED = """<?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015">
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015"
+      xmlns:media="http://search.yahoo.com/mrss/">
  <title>Channel</title>
  <entry><yt:videoId>abcdefghijk</yt:videoId><title> 第1回 &amp; ポッドキャスト </title>
-  <published>2026-11-25T00:00:00+00:00</published></entry>
+  <published>2026-11-25T00:00:00+00:00</published>
+  <link rel="alternate" href="https://www.youtube.com/watch?v=abcdefghijk"/>
+  <media:group><media:community><media:statistics views="1234"/></media:community></media:group></entry>
+ <entry><yt:videoId>lmnopqrstuv</yt:videoId><title>short one</title><published>2026-11-24T00:00:00+00:00</published>
+  <link rel="alternate" href="https://www.youtube.com/shorts/lmnopqrstuv"/></entry>
  <entry><yt:videoId>bad</yt:videoId><title>skipped</title><published>x</published></entry>
 </feed>""".encode()
 
@@ -175,9 +180,20 @@ def test_packaged_channel_list_is_valid():
     assert channels and len({c.id for c in channels}) == len(channels)
 
 
+def test_channel_without_category_is_rejected(tmp_path):
+    listing = tmp_path / "channels.yaml"
+    listing.write_text(f"channels:\n  - id: UC{'x' * 22}\n    name: X\n    level: N5-N4\n")
+    with pytest.raises(ValueError):
+        load_channels(listing)
+
+
 def test_feed_parsing_and_dtd_refusal():
     videos = parse_feed(FEED)
-    assert [(v.video_id, v.title) for v in videos] == [("abcdefghijk", "第1回 & ポッドキャスト")]
+    assert [(v.video_id, v.title) for v in videos] == [
+        ("abcdefghijk", "第1回 & ポッドキャスト"),
+        ("lmnopqrstuv", "short one"),
+    ]
+    assert [(v.views, v.is_short) for v in videos] == [(1234, False), (None, True)]
     assert videos[0].thumbnail_url == "https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg"
     with pytest.raises(ValueError):
         parse_feed(b'<!DOCTYPE x [<!ENTITY a "b">]><feed/>')

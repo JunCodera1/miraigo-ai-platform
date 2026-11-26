@@ -58,7 +58,14 @@ async def channels(
     return success(
         request,
         [
-            ChannelOut(id=c.id, name=c.name, description=c.description, captions=c.captions)
+            ChannelOut(
+                id=c.id,
+                name=c.name,
+                description=c.description,
+                captions=c.captions,
+                category=c.category,
+                level=c.level,
+            )
             for c in container.channels.channels
         ],
     )
@@ -80,6 +87,8 @@ async def channel_videos(
                 title=v.title,
                 published_at=v.published_at,
                 thumbnail_url=v.thumbnail_url,
+                views=v.views,
+                is_short=v.is_short,
             )
             for v in videos
         ],

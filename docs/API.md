@@ -127,3 +127,6 @@ The channels configured for shadowing (`services/youtube/channels.yaml`, overrid
 [{"videoId": "…", "title": "…", "publishedAt": "2026-11-26T00:00:00+00:00",
   "thumbnailUrl": "https://i.ytimg.com/vi/…/mqdefault.jpg"}]
 ```
+
+Channels carry a `category` (`podcast`, `daily`, `lesson`, `news`) and an approximate `level`; videos carry
+`views` (may be null) and `isShort`, both read from the public feed.

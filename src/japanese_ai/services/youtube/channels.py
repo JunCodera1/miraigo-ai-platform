@@ -9,7 +9,7 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import Literal, get_args
 
 import httpx
 import yaml
@@ -22,7 +22,14 @@ from japanese_ai.core.errors import AppError
 FEED_URL = "https://www.youtube.com/feeds/videos.xml"
 DEFAULT_CHANNELS_FILE = Path(__file__).with_name("channels.yaml")
 MAX_FEED_BYTES = 2_000_000
-_NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
+_NS = {
+    "a": "http://www.w3.org/2005/Atom",
+    "yt": "http://www.youtube.com/xml/schemas/2015",
+    "media": "http://search.yahoo.com/mrss/",
+}
+
+Category = Literal["podcast", "daily", "lesson", "news"]
+Level = Literal["N5-N4", "N3-N2", "N2-N1"]
 
 
 @dataclass(frozen=True)
@@ -31,6 +38,8 @@ class Channel:
     name: str
     description: str
     captions: Literal["manual", "auto"]
+    category: Category
+    level: Level
 
 
 @dataclass(frozen=True)
@@ -38,6 +47,8 @@ class Video:
     video_id: str
     title: str
     published_at: str
+    views: int | None = None
+    is_short: bool = False
 
     @property
     def thumbnail_url(self) -> str:
@@ -53,9 +64,13 @@ def load_channels(path: Path | None = None) -> tuple[Channel, ...]:
             name=str(item["name"]),
             description=str(item.get("description", "")),
             captions="auto" if item.get("captions") == "auto" else "manual",
+            category=item.get("category"),
+            level=item.get("level"),
         )
         if not (channel.id.startswith("UC") and len(channel.id) == 24):
             raise ValueError(f"Invalid YouTube channel id: {channel.id!r}")
+        if channel.category not in get_args(Category) or channel.level not in get_args(Level):
+            raise ValueError(f"Channel {channel.id} needs a known category and level")
         channels.append(channel)
     return tuple(channels)
 
@@ -69,8 +84,21 @@ def parse_feed(xml: bytes) -> tuple[Video, ...]:
         video_id = entry.findtext("yt:videoId", default="", namespaces=_NS)
         title = entry.findtext("a:title", default="", namespaces=_NS).strip()
         published = entry.findtext("a:published", default="", namespaces=_NS)
-        if len(video_id) == 11 and title:
-            videos.append(Video(video_id, title, published))
+        if len(video_id) != 11 or not title:
+            continue
+        link = entry.find("a:link", _NS)
+        statistics = entry.find(".//media:statistics", _NS)
+        views = statistics.get("views", "") if statistics is not None else ""
+        videos.append(
+            Video(
+                video_id,
+                title,
+                published,
+                views=int(views) if views.isdigit() else None,
+                # The feed links Shorts to their own address; that is the only way it tells them apart.
+                is_short=link is not None and "/shorts/" in link.get("href", ""),
+            )
+        )
     return tuple(videos)
 
 

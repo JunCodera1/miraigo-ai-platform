@@ -1,19 +1,65 @@
 # Channels offered for shadowing. Edit this file (or point JAI_YOUTUBE_CHANNELS_FILE at another) to add
 # channels. `id` is the channel id (starts with UC). Caption notes were checked on 2026-11-26.
+# `category` is podcast, daily, lesson or news; `level` (N5-N4, N3-N2, N2-N1) is a judgement, not a rating
+# published by the channel.
 channels:
   - id: UCSbH_BPR_AoARW6RDYLlLog
     name: Speak Japanese Naturally
     description: Nghe hội thoại đời sống, có phụ đề tiếng Nhật và tiếng Việt.
     captions: manual
+    category: daily
+    level: N5-N4
   - id: UC16-9M0osgdFbLKXvCwpXaw
     name: EASY JAPANESE PODCAST
     description: Podcast ngắn, phụ đề tiếng Nhật do người làm.
     captions: manual
+    category: podcast
+    level: N3-N2
   - id: UCBZ6ZoEz_dk_LVw8ojHwO_A
     name: Japanese Podcast with Sakurako
     description: Podcast về đời sống Nhật Bản, trình độ N3–N2. Một số video có phụ đề tiếng Việt.
     captions: manual
+    category: podcast
+    level: N3-N2
   - id: UChr2yuURlDfFcRdDbxDgMig
     name: Japanese with Kanako
     description: Bài shadowing theo mẫu ngữ pháp. Một số video không có phụ đề.
     captions: auto
+    category: lesson
+    level: N5-N4
+  - id: UCc8QJqwkWe9RcKYZTY2Ezuw
+    name: Bite Size Japanese
+    description: Podcast hội thoại tự nhiên, phụ đề tiếng Nhật do người làm.
+    captions: manual
+    category: podcast
+    level: N3-N2
+  - id: UCsQCbl3a9FtYvA55BxdzYiQ
+    name: Miku Real Japanese
+    description: Tiếng Nhật đời thường, phụ đề do người làm.
+    captions: manual
+    category: daily
+    level: N3-N2
+  - id: UCu6sZrHyl4hSS2PvlUo2XZA
+    name: Japanese with Shun
+    description: Bài ngắn cho người mới, nhiều Shorts. Phụ đề tự động.
+    captions: auto
+    category: lesson
+    level: N5-N4
+  - id: UC8dWfySP_cKDMFj6aFfQbFA
+    name: YUYUの日本語Podcast
+    description: Podcast bằng tiếng Nhật. Phụ đề tự động.
+    captions: auto
+    category: podcast
+    level: N3-N2
+  - id: UCqMY-cp1He6IAi1cIz-gX1g
+    name: Sayuri Saying
+    description: Bài giảng ngữ pháp và cách nói. Một số video dùng phụ đề tự động.
+    captions: auto
+    category: lesson
+    level: N3-N2
+  - id: UCGCZAYq5Xxojl_tSXcVJhiQ
+    name: ANNnewsCH
+    description: Bản tin truyền hình tốc độ thật. Phụ đề tự động, một số video không có.
+    captions: auto
+    category: news
+    level: N2-N1
