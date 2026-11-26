@@ -1,17 +1,17 @@
 # Channels offered for shadowing. Edit this file (or point JAI_YOUTUBE_CHANNELS_FILE at another) to add
 # channels. `id` is the channel id (starts with UC). Caption notes were checked on 2026-11-26.
 channels:
+  - id: UCSbH_BPR_AoARW6RDYLlLog
+    name: Speak Japanese Naturally
+    description: Nghe hội thoại đời sống, có phụ đề tiếng Nhật và tiếng Việt.
+    captions: manual
   - id: UC16-9M0osgdFbLKXvCwpXaw
     name: EASY JAPANESE PODCAST
     description: Podcast ngắn, phụ đề tiếng Nhật do người làm.
     captions: manual
-  - id: UCSbH_BPR_AoARW6RDYLlLog
-    name: Speak Japanese Naturally
-    description: Nghe hội thoại đời sống, có phụ đề tiếng Nhật.
-    captions: manual
   - id: UCBZ6ZoEz_dk_LVw8ojHwO_A
     name: Japanese Podcast with Sakurako
-    description: Podcast về đời sống Nhật Bản, trình độ N3–N2.
+    description: Podcast về đời sống Nhật Bản, trình độ N3–N2. Một số video có phụ đề tiếng Việt.
     captions: manual
   - id: UChr2yuURlDfFcRdDbxDgMig
     name: Japanese with Kanako

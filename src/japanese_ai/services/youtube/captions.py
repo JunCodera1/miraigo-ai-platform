@@ -1,4 +1,5 @@
-"""Japanese captions of a YouTube video, shaped into lines that are practical to shadow.
+"""Japanese captions of a YouTube video, shaped into lines that are practical to shadow, with the
+channel's own Vietnamese captions as the translation when the video has them.
 
 YouTube has no official API for downloading other people's captions. This uses the unofficial
 ``youtube-transcript-api`` library, which is against YouTube's Terms of Service and can break or be
@@ -7,14 +8,19 @@ blocked at any time. It is therefore disabled unless ``JAI_YOUTUBE_CAPTIONS_ENAB
 
 from __future__ import annotations
 
+import logging
 import re
 import time
 from collections import OrderedDict
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from japanese_ai.core import errors
 from japanese_ai.core.errors import AppError
+
+logger = logging.getLogger(__name__)
+
+TRANSLATION_LANGUAGE = "vi"
 
 # Lines must stay well under the pronunciation endpoint's 30 s recording limit.
 MAX_MERGED_SECONDS = 8.0
@@ -47,6 +53,7 @@ class Line:
     start: float
     end: float
     text: str
+    translation: str | None = None
 
 
 @dataclass(frozen=True)
@@ -110,6 +117,41 @@ def to_lines(snippets: Iterable[Snippet], *, merge: bool) -> list[Line]:
     return lines
 
 
+def add_translation(lines: list[Line], snippets: Iterable[Snippet]) -> list[Line]:
+    """Attach each translated snippet to the line it overlaps most; snippets matching no line are dropped."""
+    parts: list[list[str]] = [[] for _ in lines]
+    first = 0
+    for s in sorted(snippets, key=lambda s: s.start):
+        text = " ".join(_NOISE.sub(" ", s.text.replace("\u200b", "")).split())
+        if not text:
+            continue
+        end = s.start + s.duration
+        while first < len(lines) and lines[first].end <= s.start:
+            first += 1
+        best, best_overlap = None, 0.0
+        for i in range(first, len(lines)):
+            if lines[i].start >= end:
+                break
+            overlap = min(end, lines[i].end) - max(s.start, lines[i].start)
+            if overlap > best_overlap:
+                best, best_overlap = i, overlap
+        if best is not None:
+            parts[best].append(text)
+    return [replace(line, translation=" ".join(p) or None) for line, p in zip(lines, parts, strict=True)]
+
+
+def _translation_snippets(available, yt) -> list[Snippet]:
+    """Vietnamese captions written by a person. Optional: a failure leaves the video untranslated."""
+    try:
+        fetched = available.find_manually_created_transcript([TRANSLATION_LANGUAGE]).fetch()
+    except yt.NoTranscriptFound:
+        return []
+    except Exception:  # the Japanese captions are still usable
+        logger.warning("Could not read the translated captions", exc_info=True)
+        return []
+    return [Snippet(s.text, float(s.start), float(s.duration)) for s in fetched]
+
+
 def fetch_japanese_captions(video_id: str) -> Captions:
     """Blocking call to YouTube. Prefers captions written by a person over auto-generated ones."""
     try:
@@ -143,6 +185,7 @@ def fetch_japanese_captions(video_id: str) -> Captions:
     lines = to_lines(snippets, merge=transcript.is_generated)
     if not lines:
         raise AppError(errors.CAPTIONS_NOT_FOUND, "This video has no Japanese captions.", 404)
+    lines = add_translation(lines, _translation_snippets(available, yt))
     return Captions(transcript.language_code, bool(transcript.is_generated), tuple(lines))
 
 

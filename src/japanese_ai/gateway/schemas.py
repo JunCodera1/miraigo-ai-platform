@@ -144,6 +144,9 @@ class CaptionLineOut(CamelModel):
     start: float = Field(description="Seconds from the start of the video")
     end: float
     text: str
+    translation: str | None = Field(
+        None, description="The channel's own Vietnamese caption for this line, when the video has one"
+    )
 
 
 class CaptionsOut(CamelModel):

@@ -42,7 +42,10 @@ async def captions(
             language=result.language,
             is_auto_generated=result.is_auto_generated,
             lines=[
-                CaptionLineOut(start=line.start, end=line.end, text=line.text) for line in result.lines
+                CaptionLineOut(
+                    start=line.start, end=line.end, text=line.text, translation=line.translation
+                )
+                for line in result.lines
             ],
         ),
     )
