@@ -2,11 +2,13 @@
 
 import time
 
+import httpx
 import pytest
 
 from japanese_ai.core import errors
 from japanese_ai.core.errors import AppError
 from japanese_ai.services.youtube.captions import Captions, Line, Snippet, clean_text, to_lines
+from japanese_ai.services.youtube.channels import ChannelDirectory, load_channels, parse_feed
 from tests.conftest import make_client, make_settings
 
 VIDEO = "dQw4w9WgXcQ"
@@ -113,3 +115,68 @@ def test_slow_youtube_times_out(auth):
     with client_with(slow, youtube_captions_enabled=True, youtube_timeout_seconds=0.05) as client:
         response = client.get(f"/api/v1/youtube/captions?videoId={VIDEO}", headers=auth)
     assert response.status_code == 504
+
+
+FEED = """<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015">
+ <title>Channel</title>
+ <entry><yt:videoId>abcdefghijk</yt:videoId><title> 第1回 &amp; ポッドキャスト </title>
+  <published>2026-11-25T00:00:00+00:00</published></entry>
+ <entry><yt:videoId>bad</yt:videoId><title>skipped</title><published>x</published></entry>
+</feed>""".encode()
+
+
+def directory_client(handler):
+    test_client, container = make_client()
+    container.channels = ChannelDirectory(load_channels(), transport=httpx.MockTransport(handler))
+    return test_client, container.channels.channels[0].id
+
+
+def test_packaged_channel_list_is_valid():
+    channels = load_channels()
+    assert channels and len({c.id for c in channels}) == len(channels)
+
+
+def test_feed_parsing_and_dtd_refusal():
+    videos = parse_feed(FEED)
+    assert [(v.video_id, v.title) for v in videos] == [("abcdefghijk", "第1回 & ポッドキャスト")]
+    assert videos[0].thumbnail_url == "https://i.ytimg.com/vi/abcdefghijk/mqdefault.jpg"
+    with pytest.raises(ValueError):
+        parse_feed(b'<!DOCTYPE x [<!ENTITY a "b">]><feed/>')
+
+
+def test_lists_channels_and_videos_with_caching(auth):
+    calls = []
+
+    def handler(request):
+        calls.append(request.url.params["channel_id"])
+        return httpx.Response(200, content=FEED)
+
+    test_client, channel_id = directory_client(handler)
+    with test_client as client:
+        listed = client.get("/api/v1/youtube/channels", headers=auth).json()["data"]
+        assert listed[0]["id"] == channel_id and listed[0]["captions"] in {"manual", "auto"}
+        url = f"/api/v1/youtube/channels/{channel_id}/videos"
+        first = client.get(url, headers=auth)
+        client.get(url, headers=auth)
+    assert first.json()["data"][0]["videoId"] == "abcdefghijk"
+    assert calls == [channel_id]
+
+
+def test_unlisted_or_malformed_channels_are_never_fetched(auth):
+    def handler(_request):
+        raise AssertionError("must not fetch")
+
+    test_client, _ = directory_client(handler)
+    with test_client as client:
+        unlisted = client.get(f"/api/v1/youtube/channels/UC{'x' * 22}/videos", headers=auth)
+        malformed = client.get("/api/v1/youtube/channels/not-a-channel/videos", headers=auth)
+    assert unlisted.status_code == 404 and malformed.status_code == 422
+
+
+def test_feed_failure_is_reported(auth):
+    test_client, channel_id = directory_client(lambda _r: httpx.Response(500))
+    with test_client as client:
+        response = client.get(f"/api/v1/youtube/channels/{channel_id}/videos", headers=auth)
+    assert response.status_code == 502
+    assert response.json()["errorCode"] == "AI_PROVIDER_UNAVAILABLE"

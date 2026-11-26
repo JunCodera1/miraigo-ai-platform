@@ -3,13 +3,13 @@ from __future__ import annotations
 import asyncio
 from typing import Annotated
 
-from fastapi import APIRouter, Query, Request
+from fastapi import APIRouter, Path, Query, Request
 
 from japanese_ai.core import errors
 from japanese_ai.core.envelope import ApiResponse, success
 from japanese_ai.core.errors import AppError
 from japanese_ai.gateway.deps import ContainerDep, PrincipalDep
-from japanese_ai.gateway.schemas import CaptionLineOut, CaptionsOut
+from japanese_ai.gateway.schemas import CaptionLineOut, CaptionsOut, ChannelOut, ChannelVideoOut
 
 router = APIRouter(prefix="/api/v1/youtube", tags=["youtube"])
 
@@ -45,4 +45,39 @@ async def captions(
                 CaptionLineOut(start=line.start, end=line.end, text=line.text) for line in result.lines
             ],
         ),
+    )
+
+
+@router.get("/channels", summary="Channels offered for shadowing")
+async def channels(
+    request: Request, container: ContainerDep, _: PrincipalDep
+) -> ApiResponse[list[ChannelOut]]:
+    return success(
+        request,
+        [
+            ChannelOut(id=c.id, name=c.name, description=c.description, captions=c.captions)
+            for c in container.channels.channels
+        ],
+    )
+
+
+@router.get("/channels/{channelId}/videos", summary="Latest videos of a listed channel")
+async def channel_videos(
+    request: Request,
+    channel_id: Annotated[str, Path(alias="channelId", pattern=r"^UC[A-Za-z0-9_-]{22}$")],
+    container: ContainerDep,
+    _: PrincipalDep,
+) -> ApiResponse[list[ChannelVideoOut]]:
+    videos = await container.channels.videos(channel_id)
+    return success(
+        request,
+        [
+            ChannelVideoOut(
+                video_id=v.video_id,
+                title=v.title,
+                published_at=v.published_at,
+                thumbnail_url=v.thumbnail_url,
+            )
+            for v in videos
+        ],
     )

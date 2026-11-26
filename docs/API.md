@@ -113,3 +113,14 @@ Disabled unless `JAI_YOUTUBE_CAPTIONS_ENABLED=true`. It relies on the unofficial
 
 Errors: 403 `AI_FEATURE_DISABLED`, 404 `AI_CAPTIONS_NOT_FOUND` / `AI_VIDEO_UNAVAILABLE`,
 422 invalid id, 503 `AI_CAPTIONS_BLOCKED` / `AI_PROVIDER_UNAVAILABLE`, 504 `AI_PROVIDER_TIMEOUT`.
+
+## `GET /api/v1/youtube/channels` and `/channels/{channelId}/videos`
+
+The channels configured for shadowing (`services/youtube/channels.yaml`, override with
+`JAI_YOUTUBE_CHANNELS_FILE`) and each channel's latest uploads, read from YouTube's public RSS feed
+(15 videos, cached 30 min; no API key). Only configured channels are accepted (404 otherwise).
+
+```json
+[{"videoId": "…", "title": "…", "publishedAt": "2026-11-26T00:00:00+00:00",
+  "thumbnailUrl": "https://i.ytimg.com/vi/…/mqdefault.jpg"}]
+```

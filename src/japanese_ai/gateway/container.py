@@ -14,6 +14,7 @@ from japanese_ai.providers.base import ASRProvider
 from japanese_ai.providers.factory import ProviderPool
 from japanese_ai.services.language.analyzer import JapaneseAnalyzer
 from japanese_ai.services.youtube.captions import CaptionCache
+from japanese_ai.services.youtube.channels import ChannelDirectory, load_channels
 
 
 @dataclass
@@ -25,6 +26,7 @@ class Container:
     ledger: UsageLedger
     analyzer: JapaneseAnalyzer
     authenticator: BackendAuthenticator
+    channels: ChannelDirectory
     limiter: RateLimiter = field(default_factory=RateLimiter)
     captions: CaptionCache = field(default_factory=CaptionCache)
 
@@ -54,9 +56,14 @@ class Container:
             router=router,
             ledger=ledger,
             analyzer=JapaneseAnalyzer(),
+            channels=ChannelDirectory(
+                load_channels(settings.youtube_channels_file),
+                timeout_seconds=settings.youtube_timeout_seconds,
+            ),
             authenticator=authenticator or BackendAuthenticator(settings),
         )
 
     async def aclose(self) -> None:
         await self.pool.aclose()
         await self.authenticator.aclose()
+        await self.channels.aclose()

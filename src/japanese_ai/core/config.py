@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     # accept that) -------------------------------------------------------------------------
     youtube_captions_enabled: bool = False
     youtube_timeout_seconds: float = 20.0
+    # Channels listed for shadowing; the packaged list is used when unset.
+    youtube_channels_file: Path | None = None
 
     # --- Models ---------------------------------------------------------------------------
     # Registry file; the packaged default is used when unset.

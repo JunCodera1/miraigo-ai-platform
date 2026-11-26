@@ -151,3 +151,17 @@ class CaptionsOut(CamelModel):
     language: str
     is_auto_generated: bool
     lines: list[CaptionLineOut]
+
+
+class ChannelOut(CamelModel):
+    id: str
+    name: str
+    description: str
+    captions: Literal["manual", "auto"]
+
+
+class ChannelVideoOut(CamelModel):
+    video_id: str
+    title: str
+    published_at: str
+    thumbnail_url: str
