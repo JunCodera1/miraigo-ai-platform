@@ -20,6 +20,15 @@ def test_clean_text_removes_noise_and_japanese_spaces_but_keeps_latin_spacing():
     assert clean_text("［拍手］") == ""
 
 
+def test_inline_readings_and_stage_directions_are_removed():
+    assert clean_text("撮るの自体（じたい）が久しぶり（笑）") == "撮るの自体が久しぶり"
+    assert clean_text("撮（と）る機会(きかい)がなくて") == "撮る機会がなくて"
+    assert clean_text("SNS（エスエヌエス）を見る") == "SNSを見る"
+    # Parentheses that are not a reading of the preceding word stay.
+    assert clean_text("今日は（本当に）暑いです") == "今日は（本当に）暑いです"
+    assert clean_text("はい。（そうですね）") == "はい。（そうですね）"
+
+
 def test_overlapping_rolling_captions_do_not_overlap():
     lines = to_lines([Snippet("一", 0.0, 5.0), Snippet("二", 2.0, 5.0)], merge=False)
     assert lines == [Line(0.0, 2.0, "一"), Line(2.0, 7.0, "二")]
