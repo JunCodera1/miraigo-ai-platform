@@ -13,3 +13,8 @@
 
 Rules: the app is not changed without approval (I-3/I-4); the backend is a shared repo that deploys on
 push — no BE change is needed for I-1..I-6.
+
+## YouTube shadowing (2026-11-26)
+- Platform branch `feat/youtube-captions`: `GET /api/v1/youtube/captions` (off unless `JAI_YOUTUBE_CAPTIONS_ENABLED=true`; unofficial `youtube-transcript-api`, against YouTube's Terms — user chose this for personal study; do not ship it in a published app without revisiting).
+- App branch `feat/youtube-shadowing` (on top of `feat/ai-platform-integration`): `/practice/youtube`, IFrame player in a WebView, synced caption list, segment replay with auto-stop, per-line recording + pronunciation score, furigana via `language/analyze`.
+- Verified on an Android emulator with a video that has manual Japanese captions: playback, furigana, auto-stop at segment end, record → platform → "no speech" message (silent emulator mic), link validation. NOT verified: a real voice score on a phone, auto-generated captions merging on a real video, videos that block embedding, iOS, web (not supported).
