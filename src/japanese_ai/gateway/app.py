@@ -19,7 +19,7 @@ from japanese_ai.core.envelope import error_response
 from japanese_ai.core.errors import AppError
 from japanese_ai.core.logging import configure_logging, get_logger, principal_var, request_id_var
 from japanese_ai.gateway.container import Container
-from japanese_ai.gateway.routes import language, speech, stream, system
+from japanese_ai.gateway.routes import language, speech, stream, system, youtube
 
 log = get_logger("gateway")
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{8,64}$")
@@ -139,4 +139,5 @@ def create_app(settings: Settings | None = None, container: Container | None = N
     app.include_router(language.router)
     app.include_router(speech.router)
     app.include_router(stream.router)
+    app.include_router(youtube.router)
     return app

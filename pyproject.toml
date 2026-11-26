@@ -26,6 +26,8 @@ dependencies = [
 sherpa = ["sherpa-onnx>=2.0"]
 faster-whisper = ["faster-whisper>=1.2"]
 local = ["sherpa-onnx>=2.0", "faster-whisper>=1.2"]
+# Unofficial YouTube caption access (against YouTube's Terms of Service); see JAI_YOUTUBE_CAPTIONS_ENABLED.
+youtube = ["youtube-transcript-api>=1.2,<2"]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 
 [project.scripts]

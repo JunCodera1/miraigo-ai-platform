@@ -10,6 +10,7 @@ the app, and accepts the same access token as the backend.
 | Live transcription | `WS /api/v1/speech/stream` | Voice activity detection cuts utterances, each one is transcribed | working |
 | Pronunciation feedback (mora level) | `POST /api/v1/pronunciation/evaluate` | Reference text and recognised speech → morae → alignment → typed issues | working, v0 — catches ~50 % of mistakes (lab E-004) |
 | Morphological analysis, readings, furigana, romaji, conjugation | `POST /api/v1/language/analyze` | Sudachi dictionary + kana rules, no LLM | working |
+| Japanese caption lines of a YouTube video | `GET /api/v1/youtube/captions` | Unofficial caption access, **off by default** (against YouTube's terms), `pip install '.[youtube]'` | experimental |
 | Model catalogue and availability | `GET /api/v1/models` | Model registry | working |
 
 Not built yet: LLM features (grammar correction, explanations, tutor), pitch-accent scoring, TTS,

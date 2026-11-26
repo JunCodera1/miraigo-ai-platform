@@ -46,6 +46,11 @@ class Settings(BaseSettings):
     max_concurrent_inference: int = 1
     inference_queue_timeout_seconds: float = 15.0
 
+    # --- YouTube captions (unofficial access, against YouTube's terms; keep off unless you
+    # accept that) -------------------------------------------------------------------------
+    youtube_captions_enabled: bool = False
+    youtube_timeout_seconds: float = 20.0
+
     # --- Models ---------------------------------------------------------------------------
     # Registry file; the packaged default is used when unset.
     models_file: Path | None = None

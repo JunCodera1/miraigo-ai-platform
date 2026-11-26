@@ -138,3 +138,16 @@ class HealthOut(CamelModel):
     version: str
     env: str
     capabilities: dict[str, bool]
+
+
+class CaptionLineOut(CamelModel):
+    start: float = Field(description="Seconds from the start of the video")
+    end: float
+    text: str
+
+
+class CaptionsOut(CamelModel):
+    video_id: str
+    language: str
+    is_auto_generated: bool
+    lines: list[CaptionLineOut]

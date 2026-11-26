@@ -23,5 +23,9 @@ Stable, part of the contract. Clients should branch on `errorCode`, not on `mess
 | 503 | `AI_AUTH_UNAVAILABLE` | backend unreachable for token check | retry later |
 | 504 | `AI_PROVIDER_TIMEOUT` | every attempt timed out | retry later |
 | 500 | `AI_INTERNAL_ERROR` | bug; quote `requestId` | report |
+| 403 | `AI_FEATURE_DISABLED` | the server has this optional feature turned off | hide the feature or explain |
+| 404 | `AI_CAPTIONS_NOT_FOUND` | the video has no Japanese captions | pick another video |
+| 404 | `AI_VIDEO_UNAVAILABLE` | private, removed or restricted video | pick another video |
+| 503 | `AI_CAPTIONS_BLOCKED` | YouTube blocks caption requests from this server | try later |
 
 Outside production, 503/504 from the router include `errors: [{model, error}]` listing each attempt.

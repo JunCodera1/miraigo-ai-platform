@@ -13,6 +13,7 @@ from japanese_ai.orchestration.usage import UsageLedger
 from japanese_ai.providers.base import ASRProvider
 from japanese_ai.providers.factory import ProviderPool
 from japanese_ai.services.language.analyzer import JapaneseAnalyzer
+from japanese_ai.services.youtube.captions import CaptionCache
 
 
 @dataclass
@@ -25,6 +26,7 @@ class Container:
     analyzer: JapaneseAnalyzer
     authenticator: BackendAuthenticator
     limiter: RateLimiter = field(default_factory=RateLimiter)
+    captions: CaptionCache = field(default_factory=CaptionCache)
 
     @classmethod
     def build(
