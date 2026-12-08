@@ -34,9 +34,7 @@ _NOISE = re.compile(r"\[[^\]]*\]|［[^］]*］|[♪♫♬]")
 _ASCII_EDGE = re.compile(r"[A-Za-z0-9]")
 # Learner channels often write the reading after a word, e.g. 自体（じたい） or 撮（と）る. Kept in the text,
 # it would be shown twice and be expected twice when scoring pronunciation.
-_INLINE_READING = re.compile(
-    r"(?<=[\u3400-\u9fff々A-Za-z0-9０-９Ａ-Ｚａ-ｚ])[（(][ぁ-ゖァ-ヺー・\s]+[)）]"
-)
+_INLINE_READING = re.compile(r"(?<=[\u3400-\u9fff々A-Za-z0-9０-９Ａ-Ｚａ-ｚ])[（(][ぁ-ゖァ-ヺー・\s]+[)）]")
 # Laughter and similar stage directions are not spoken.
 _STAGE_DIRECTION = re.compile(r"[（(](?:笑|笑い|拍手|音楽)[)）]")
 
@@ -88,8 +86,7 @@ def _join_all(parts: Iterable[str]) -> str:
 def to_lines(snippets: Iterable[Snippet], *, merge: bool) -> list[Line]:
     """Clean snippets, remove overlaps and (for auto captions) merge fragments into sentences."""
     cleaned = [
-        Snippet(clean_text(s.text), s.start, s.duration)
-        for s in sorted(snippets, key=lambda s: s.start)
+        Snippet(clean_text(s.text), s.start, s.duration) for s in sorted(snippets, key=lambda s: s.start)
     ]
     cleaned = [s for s in cleaned if s.text]
 
