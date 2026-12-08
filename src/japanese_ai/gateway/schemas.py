@@ -172,3 +172,47 @@ class ChannelVideoOut(CamelModel):
     thumbnail_url: str
     views: int | None = None
     is_short: bool = False
+
+
+class AccentIn(CamelModel):
+    text: str = Field(min_length=1, max_length=300)
+
+
+class MoraOut(CamelModel):
+    kana: str
+    high: bool
+
+
+class AccentPhraseOut(CamelModel):
+    moras: list[MoraOut]
+    drop: int | None = Field(description="The pitch falls after this mora (counted from 1)")
+
+
+class AccentOut(CamelModel):
+    text: str
+    phrases: list[AccentPhraseOut]
+
+
+class SenseOut(CamelModel):
+    pos: list[str]
+    gloss: list[str]
+
+
+class DictionaryEntryOut(CamelModel):
+    kanji: list[str]
+    kana: list[str]
+    common: bool
+    senses: list[SenseOut]
+
+
+class VietnameseOut(CamelModel):
+    pos: str
+    gloss: str
+
+
+class DictionaryOut(CamelModel):
+    term: str
+    reading: str
+    entries: list[DictionaryEntryOut]
+    vietnamese: list[VietnameseOut]
+    attribution: str

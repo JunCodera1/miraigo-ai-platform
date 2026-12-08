@@ -8,7 +8,16 @@ from japanese_ai.core import errors
 from japanese_ai.core.envelope import ApiResponse, success
 from japanese_ai.core.errors import AppError
 from japanese_ai.gateway.deps import ContainerDep, PrincipalDep
-from japanese_ai.gateway.schemas import AnalyzeIn, AnalyzeOut, FuriganaOut, TokenOut
+from japanese_ai.gateway.schemas import (
+    AccentIn,
+    AccentOut,
+    AccentPhraseOut,
+    AnalyzeIn,
+    AnalyzeOut,
+    FuriganaOut,
+    MoraOut,
+    TokenOut,
+)
 from japanese_ai.services.language import kana
 
 router = APIRouter(prefix="/api/v1/language", tags=["language"])
@@ -54,4 +63,26 @@ async def analyze(
     return success(
         request,
         AnalyzeOut(text=text, reading=kana.to_hiragana(reading_kata), romaji=words_romaji, tokens=out),
+    )
+
+
+@router.post("/accent", summary="Estimated pitch accent, mora by mora")
+async def accent(
+    request: Request, body: AccentIn, container: ContainerDep, _: PrincipalDep
+) -> ApiResponse[AccentOut]:
+    text = body.text.strip()
+    if not text:
+        raise AppError(errors.VALIDATION_FAILED, "Text is empty.", 422)
+    phrases = await container.accent.phrases(text)
+    return success(
+        request,
+        AccentOut(
+            text=text,
+            phrases=[
+                AccentPhraseOut(
+                    moras=[MoraOut(kana=m.kana, high=m.high) for m in phrase.moras], drop=phrase.drop
+                )
+                for phrase in phrases
+            ],
+        ),
     )

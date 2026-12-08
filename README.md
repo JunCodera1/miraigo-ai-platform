@@ -10,6 +10,8 @@ the app, and accepts the same access token as the backend.
 | Live transcription | `WS /api/v1/speech/stream` | Voice activity detection cuts utterances, each one is transcribed | working |
 | Pronunciation feedback (mora level) | `POST /api/v1/pronunciation/evaluate` | Reference text and recognised speech → morae → alignment → typed issues | working, v0 — catches ~50 % of mistakes (lab E-004) |
 | Morphological analysis, readings, furigana, romaji, conjugation | `POST /api/v1/language/analyze` | Sudachi dictionary + kana rules, no LLM | working |
+| Word meanings (English, some Vietnamese) | `GET /api/v1/dictionary/lookup` | JMdict + Vietnamese Wiktionary in SQLite | working after `scripts/build_dictionary.py` |
+| Pitch accent, mora by mora | `POST /api/v1/language/accent` | VOICEVOX engine (OpenJTalk dictionary) | working when `JAI_ACCENT_ENGINE_URL` is set; an estimate |
 | Japanese caption lines of a YouTube video | `GET /api/v1/youtube/captions` | Unofficial caption access, **off by default** (against YouTube's terms), `pip install '.[youtube]'` | experimental |
 | Model catalogue and availability | `GET /api/v1/models` | Model registry | working |
 
@@ -51,6 +53,17 @@ The API listens on `http://127.0.0.1:8090`; interactive docs at `/docs`, OpenAPI
 Keep the virtualenv and models outside the repository (git-ignored either way; they are large).
 
 For local development without the backend, set `JAI_AUTH_MODE=none` (refused when `JAI_ENV=production`).
+
+## Dictionary and pitch accent (optional)
+
+```bash
+python scripts/build_dictionary.py     # downloads about 45 MB, builds a 65 MB SQLite file
+docker run -d --name miraigo-accent -p 127.0.0.1:50021:50021 voicevox/voicevox_engine:cpu-ubuntu20.04-latest
+# then set JAI_ACCENT_ENGINE_URL=http://localhost:50021
+```
+
+Vietnamese coverage is small: about 1.5% of common words have a Vietnamese gloss; the rest are English only.
+Accent is the engine's estimate of standard Tokyo accent, not a checked accent dictionary.
 
 ## Docker
 
@@ -116,6 +129,10 @@ and a decision on retention of uploaded audio (currently: never stored — files
 after decoding).
 
 ## Third-party models and data
+
+- **JMdict** © Electronic Dictionary Research and Development Group, CC BY-SA 4.0 (https://www.edrdg.org/edrdg/licence.html).
+- **Vietnamese Wiktionary** Japanese entries, CC BY-SA, extracted by wiktextract (https://kaikki.org/viwiktionary/).
+- **VOICEVOX engine** (LGPL-3.0), run as a separate service and used only for accent estimation.
 
 Model weights are not part of this repository; `scripts/download_models.sh` fetches them from the
 sherpa-onnx releases. Their licences apply to your deployment:

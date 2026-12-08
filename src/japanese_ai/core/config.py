@@ -53,6 +53,13 @@ class Settings(BaseSettings):
     # Channels listed for shadowing; the packaged list is used when unset.
     youtube_channels_file: Path | None = None
 
+    # --- Dictionary and pitch accent ----------------------------------------------------------
+    # Built by scripts/build_dictionary.py; lookups answer 503 until it exists.
+    dictionary_file: Path = Field(default=DEFAULT_DATA_DIR / "dictionary" / "dictionary.sqlite")
+    # A VOICEVOX engine, for example http://localhost:50021. Empty disables pitch accent.
+    accent_engine_url: str = ""
+    accent_timeout_seconds: float = 10.0
+
     # --- Models ---------------------------------------------------------------------------
     # Registry file; the packaged default is used when unset.
     models_file: Path | None = None
@@ -71,7 +78,7 @@ class Settings(BaseSettings):
     # /tmp is RAM-backed.
     temp_dir: Path | None = None
 
-    @field_validator("models_dir", "models_file", "temp_dir", mode="after")
+    @field_validator("models_dir", "models_file", "temp_dir", "dictionary_file", mode="after")
     @classmethod
     def _expand_home(cls, value: Path | None) -> Path | None:
         # ``~`` in .env files is not expanded by the shell.
