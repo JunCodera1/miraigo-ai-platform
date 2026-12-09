@@ -14,7 +14,9 @@ def run() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     settings = get_settings()
     if not os.environ.get("ANTHROPIC_API_KEY"):
-        logging.getLogger("practice_engine").warning("ANTHROPIC_API_KEY is not set: every request will fail until it is")
+        logging.getLogger("practice_engine").warning(
+            "ANTHROPIC_API_KEY is not set: every request will fail until it is"
+        )
     uvicorn.run(
         "practice_engine.app:create_app",
         factory=True,
