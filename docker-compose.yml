@@ -35,7 +35,7 @@ services:
       - no-new-privileges:true
 
   # The practice engine (reading, grammar, chat, corrections) behind Claude. The MiraiGo backend calls it;
-  # it has no auth of its own, so it is published on loopback only.
+  # it has no auth of its own, so it is published on loopback only by default (set PE_PUBLISH_HOST to the docker bridge gateway, e.g. 172.19.0.1, when the backend runs in another compose project).
   practice:
     build:
       context: .
@@ -49,7 +49,7 @@ services:
       PE_WRITER_MODEL: ${PE_WRITER_MODEL:-claude-sonnet-5-5}
       PE_MAX_CONCURRENCY: ${PE_MAX_CONCURRENCY:-4}
     ports:
-      - "127.0.0.1:${PE_PUBLISH_PORT:-8100}:8100"
+      - "${PE_PUBLISH_HOST:-127.0.0.1}:${PE_PUBLISH_PORT:-8100}:8100"
     mem_limit: 256m
     read_only: true
     security_opt:
