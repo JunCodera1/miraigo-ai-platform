@@ -15,6 +15,7 @@ from japanese_ai.providers.factory import ProviderPool
 from japanese_ai.services.accent.engine import AccentEngine
 from japanese_ai.services.dictionary.store import Dictionary
 from japanese_ai.services.language.analyzer import JapaneseAnalyzer
+from japanese_ai.services.tts.service import TtsService
 from japanese_ai.services.youtube.captions import CaptionCache
 from japanese_ai.services.youtube.channels import ChannelDirectory, load_channels
 
@@ -31,6 +32,7 @@ class Container:
     channels: ChannelDirectory
     dictionary: Dictionary
     accent: AccentEngine
+    tts: TtsService
     limiter: RateLimiter = field(default_factory=RateLimiter)
     captions: CaptionCache = field(default_factory=CaptionCache)
 
@@ -62,6 +64,7 @@ class Container:
             analyzer=JapaneseAnalyzer(),
             dictionary=Dictionary(settings.dictionary_file),
             accent=AccentEngine(settings.accent_engine_url, timeout_seconds=settings.accent_timeout_seconds),
+            tts=TtsService(settings),
             channels=ChannelDirectory(
                 load_channels(settings.youtube_channels_file),
                 timeout_seconds=settings.youtube_timeout_seconds,
