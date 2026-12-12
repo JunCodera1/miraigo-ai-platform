@@ -114,16 +114,28 @@ class OmniVoiceEngine:
             return self._model
 
     def create_prompt(self, reference_audio: Path, reference_text: str, output: Path) -> None:
+        import torch  # noqa: PLC0415
+
         model = self._load()
-        with self._run_lock:
+        # Without inference_mode the encoder keeps its autograd graph, which does not fit on a 4 GB card.
+        with self._run_lock, torch.inference_mode():
             prompt = model.create_voice_clone_prompt(ref_audio=str(reference_audio), ref_text=reference_text)
             prompt.save(str(output))
+        _free_cache(torch)
 
     def synthesize(self, prompt: Path, text: str, speed: float) -> np.ndarray:
+        import torch  # noqa: PLC0415
         from omnivoice import VoiceClonePrompt  # noqa: PLC0415
 
         model = self._load()
         loaded = VoiceClonePrompt.load(str(prompt))
-        with self._run_lock:
+        with self._run_lock, torch.inference_mode():
             audio = model.generate(text=text, voice_clone_prompt=loaded, speed=speed)
-        return np.asarray(audio[0], dtype=np.float32)
+        result = np.asarray(audio[0], dtype=np.float32)
+        _free_cache(torch)
+        return result
+
+
+def _free_cache(torch) -> None:
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()

@@ -17,6 +17,7 @@ import numpy as np
 from japanese_ai.core import errors
 from japanese_ai.core.config import Settings
 from japanese_ai.core.errors import AppError
+from japanese_ai.core.logging import get_logger
 from japanese_ai.providers.base import AudioClip
 from japanese_ai.services.speech import audio as media
 from japanese_ai.services.tts.engines import (
@@ -29,9 +30,10 @@ from japanese_ai.services.tts.engines import (
 from japanese_ai.services.tts.store import AudioInfo, CloneVoice, TtsStore
 from japanese_ai.services.tts.text import split_sentences
 
+log = get_logger("tts")
 MIN_SPEED, MAX_SPEED = 0.7, 1.3
 REFERENCE_MAX_SECONDS = 10.0  # OmniVoice: longer references slow it down and can degrade the clone
-REFERENCE_MIN_SECONDS = 2.0
+REFERENCE_MIN_SECONDS = 3.0
 UPLOAD_MAX_SECONDS = 60.0
 SILENCE_SECONDS = 0.3
 
@@ -233,6 +235,7 @@ class TtsService:
         except AppError:
             raise
         except Exception:
+            log.exception("cloned voice failed")
             raise AppError(
                 errors.PROVIDER_UNAVAILABLE, "The cloned voice could not be generated.", 503
             ) from None
