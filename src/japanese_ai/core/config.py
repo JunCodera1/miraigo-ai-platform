@@ -60,6 +60,18 @@ class Settings(BaseSettings):
     accent_engine_url: str = ""
     accent_timeout_seconds: float = 10.0
 
+    # --- Text to speech ---------------------------------------------------------------------
+    # Preset voices come from the VOICEVOX engine above (accent_engine_url); cloned voices need
+    # the optional ``omnivoice`` package (pip install '.[tts]') and, in practice, a GPU.
+    tts_dir: Path = Field(default=DEFAULT_DATA_DIR / "tts")
+    tts_max_chars: int = 400
+    tts_max_voices_per_user: int = 5
+    tts_audio_ttl_hours: float = 24.0
+    tts_omnivoice_model: str = "k2-fsa/OmniVoice"
+    tts_device: str = "cuda:0"
+    # Seconds a request may wait for the (single) cloned-voice model before answering 503.
+    tts_queue_timeout_seconds: float = 45.0
+
     # --- Models ---------------------------------------------------------------------------
     # Registry file; the packaged default is used when unset.
     models_file: Path | None = None
@@ -78,7 +90,7 @@ class Settings(BaseSettings):
     # /tmp is RAM-backed.
     temp_dir: Path | None = None
 
-    @field_validator("models_dir", "models_file", "temp_dir", "dictionary_file", mode="after")
+    @field_validator("models_dir", "models_file", "temp_dir", "dictionary_file", "tts_dir", mode="after")
     @classmethod
     def _expand_home(cls, value: Path | None) -> Path | None:
         # ``~`` in .env files is not expanded by the shell.
