@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import asyncio
 import json
 from collections.abc import AsyncIterator
 from typing import Any, Literal, Protocol, TypeVar
@@ -83,13 +84,17 @@ class ClaudeLlm:
 
 
 GEMINI_ROOT = "https://generativelanguage.googleapis.com/v1beta"
+# Gemini answers 503 now and then when it is busy; these are worth another try (the Anthropic SDK does the same).
+RETRY_STATUS = {429, 500, 502, 503, 504}
+RETRY_DELAYS = (0.8, 2.0, 4.0)
 
 
 class GeminiLlm:
     """The same two calls against the Gemini API over plain HTTPS (the key is ``GEMINI_API_KEY``)."""
 
-    def __init__(self, timeout: float, api_key: str, root: str = GEMINI_ROOT) -> None:
+    def __init__(self, timeout: float, api_key: str, root: str = GEMINI_ROOT, delays: tuple[float, ...] = RETRY_DELAYS) -> None:
         self._root = root.rstrip("/")
+        self._delays = delays
         self._client = httpx.AsyncClient(timeout=timeout, headers={"x-goog-api-key": api_key})
 
     @staticmethod
@@ -113,6 +118,22 @@ class GeminiLlm:
         parts = (candidates[0].get("content") or {}).get("parts") or []
         return "".join(part.get("text", "") for part in parts if not part.get("thought"))
 
+    async def _post(self, url: str, body: dict[str, Any]) -> httpx.Response:
+        for delay in (*self._delays, None):
+            try:
+                response = await self._client.post(url, json=body)
+                if response.status_code in RETRY_STATUS and delay is not None:
+                    log.info("gemini answered %s, retrying in %.1fs", response.status_code, delay)
+                    await asyncio.sleep(delay)
+                    continue
+                response.raise_for_status()
+                return response
+            except (httpx.TimeoutException, httpx.TransportError):
+                if delay is None:
+                    raise
+                await asyncio.sleep(delay)
+        raise httpx.TransportError("unreachable")  # pragma: no cover
+
     async def parse(
         self, *, model: str, system: str, messages: Messages, output: type[T], max_tokens: int, effort: Effort
     ) -> T:
@@ -123,8 +144,7 @@ class GeminiLlm:
             {"responseMimeType": "application/json", "responseJsonSchema": output.model_json_schema()},
         )
         try:
-            response = await self._client.post(f"{self._root}/models/{model}:generateContent", json=body)
-            response.raise_for_status()
+            response = await self._post(f"{self._root}/models/{model}:generateContent", body)
             data = response.json()
         except httpx.HTTPError as error:
             log.warning("gemini request failed: %s", error)

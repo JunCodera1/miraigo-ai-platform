@@ -67,7 +67,7 @@ def fake():
 
 
 def llm(fake: Fake) -> GeminiLlm:
-    return GeminiLlm(5.0, "test-key", fake.root)
+    return GeminiLlm(5.0, "test-key", fake.root, delays=(0.01, 0.01))
 
 
 async def test_parse_sends_the_schema_and_reads_json(fake):
@@ -103,8 +103,16 @@ async def test_parse_reports_a_blocked_prompt(fake):
         await llm(fake).parse(model="m", system="s", messages=[{"role": "user", "content": "x"}], output=CorrectionDraft, max_tokens=10, effort="low")
 
 
+async def test_parse_retries_a_busy_server_then_succeeds(fake):
+    fake.json({"error": {"message": "busy"}}, status=503)
+    fake.json(reply(json.dumps(DRAFT)))
+    out = await llm(fake).parse(model="m", system="s", messages=[{"role": "user", "content": "x"}], output=CorrectionDraft, max_tokens=10, effort="low")
+    assert out.corrected == "a" and len(fake.requests) == 2
+
+
 async def test_parse_turns_an_http_error_into_an_engine_error(fake):
-    fake.json({"error": {"message": "quota"}}, status=429)
+    for _ in range(3):
+        fake.json({"error": {"message": "quota"}}, status=429)
     with pytest.raises(EngineError):
         await llm(fake).parse(model="m", system="s", messages=[{"role": "user", "content": "x"}], output=CorrectionDraft, max_tokens=10, effort="low")
 
