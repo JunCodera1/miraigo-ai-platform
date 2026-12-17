@@ -35,7 +35,11 @@ class Fake:
             def do_POST(self) -> None:  # noqa: N802
                 length = int(self.headers.get("Content-Length", 0))
                 outer.requests.append(
-                    {"path": self.path, "key": self.headers.get("x-goog-api-key"), "body": json.loads(self.rfile.read(length))}
+                    {
+                        "path": self.path,
+                        "key": self.headers.get("x-goog-api-key"),
+                        "body": json.loads(self.rfile.read(length)),
+                    }
                 )
                 status, payload, kind = outer.queue.pop(0)
                 self.send_response(status)
@@ -75,7 +79,11 @@ async def test_parse_sends_the_schema_and_reads_json(fake):
     out = await llm(fake).parse(
         model="gemini-test",
         system="be kind",
-        messages=[{"role": "user", "content": "hi"}, {"role": "assistant", "content": "yo"}, {"role": "user", "content": "x"}],
+        messages=[
+            {"role": "user", "content": "hi"},
+            {"role": "assistant", "content": "yo"},
+            {"role": "user", "content": "x"},
+        ],
         output=CorrectionDraft,
         max_tokens=300,
         effort="low",
@@ -94,19 +102,40 @@ async def test_parse_sends_the_schema_and_reads_json(fake):
 async def test_parse_rejects_invalid_json(fake):
     fake.json(reply("not json"))
     with pytest.raises(EngineError):
-        await llm(fake).parse(model="m", system="s", messages=[{"role": "user", "content": "x"}], output=CorrectionDraft, max_tokens=10, effort="low")
+        await llm(fake).parse(
+            model="m",
+            system="s",
+            messages=[{"role": "user", "content": "x"}],
+            output=CorrectionDraft,
+            max_tokens=10,
+            effort="low",
+        )
 
 
 async def test_parse_reports_a_blocked_prompt(fake):
     fake.json({"promptFeedback": {"blockReason": "SAFETY"}})
     with pytest.raises(EngineError):
-        await llm(fake).parse(model="m", system="s", messages=[{"role": "user", "content": "x"}], output=CorrectionDraft, max_tokens=10, effort="low")
+        await llm(fake).parse(
+            model="m",
+            system="s",
+            messages=[{"role": "user", "content": "x"}],
+            output=CorrectionDraft,
+            max_tokens=10,
+            effort="low",
+        )
 
 
 async def test_parse_retries_a_busy_server_then_succeeds(fake):
     fake.json({"error": {"message": "busy"}}, status=503)
     fake.json(reply(json.dumps(DRAFT)))
-    out = await llm(fake).parse(model="m", system="s", messages=[{"role": "user", "content": "x"}], output=CorrectionDraft, max_tokens=10, effort="low")
+    out = await llm(fake).parse(
+        model="m",
+        system="s",
+        messages=[{"role": "user", "content": "x"}],
+        output=CorrectionDraft,
+        max_tokens=10,
+        effort="low",
+    )
     assert out.corrected == "a" and len(fake.requests) == 2
 
 
@@ -114,12 +143,24 @@ async def test_parse_turns_an_http_error_into_an_engine_error(fake):
     for _ in range(3):
         fake.json({"error": {"message": "quota"}}, status=429)
     with pytest.raises(EngineError):
-        await llm(fake).parse(model="m", system="s", messages=[{"role": "user", "content": "x"}], output=CorrectionDraft, max_tokens=10, effort="low")
+        await llm(fake).parse(
+            model="m",
+            system="s",
+            messages=[{"role": "user", "content": "x"}],
+            output=CorrectionDraft,
+            max_tokens=10,
+            effort="low",
+        )
 
 
 async def test_stream_yields_text_chunks(fake):
     fake.sse("こん", "にちは")
-    chunks = [c async for c in llm(fake).stream(model="m", system="s", messages=[{"role": "user", "content": "x"}], max_tokens=50, effort="low")]
+    chunks = [
+        c
+        async for c in llm(fake).stream(
+            model="m", system="s", messages=[{"role": "user", "content": "x"}], max_tokens=50, effort="low"
+        )
+    ]
     assert chunks == ["こん", "にちは"]
     assert fake.requests[0]["path"].endswith("m:streamGenerateContent?alt=sse")
 

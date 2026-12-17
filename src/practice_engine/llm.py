@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import logging
 import asyncio
 import json
+import logging
 from collections.abc import AsyncIterator
 from typing import Any, Literal, Protocol, TypeVar
 
@@ -92,7 +92,9 @@ RETRY_DELAYS = (0.8, 2.0, 4.0)
 class GeminiLlm:
     """The same two calls against the Gemini API over plain HTTPS (the key is ``GEMINI_API_KEY``)."""
 
-    def __init__(self, timeout: float, api_key: str, root: str = GEMINI_ROOT, delays: tuple[float, ...] = RETRY_DELAYS) -> None:
+    def __init__(
+        self, timeout: float, api_key: str, root: str = GEMINI_ROOT, delays: tuple[float, ...] = RETRY_DELAYS
+    ) -> None:
         self._root = root.rstrip("/")
         self._delays = delays
         self._client = httpx.AsyncClient(timeout=timeout, headers={"x-goog-api-key": api_key})
@@ -100,7 +102,10 @@ class GeminiLlm:
     @staticmethod
     def _body(system: str, messages: Messages, max_tokens: int, config: dict[str, Any]) -> dict[str, Any]:
         contents = [
-            {"role": "model" if message["role"] == "assistant" else "user", "parts": [{"text": message["content"]}]}
+            {
+                "role": "model" if message["role"] == "assistant" else "user",
+                "parts": [{"text": message["content"]}],
+            }
             for message in messages
         ]
         return {
@@ -156,7 +161,12 @@ class GeminiLlm:
             return output.model_validate_json(text)
         except ValidationError as error:
             finish = (data["candidates"][0] or {}).get("finishReason")
-            log.warning("gemini answer was not valid for %s: %s (finish=%s)", output.__name__, error.error_count(), finish)
+            log.warning(
+                "gemini answer was not valid for %s: %s (finish=%s)",
+                output.__name__,
+                error.error_count(),
+                finish,
+            )
             raise EngineError("Gemini's answer could not be parsed") from error
 
     async def stream(
