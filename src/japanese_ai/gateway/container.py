@@ -70,6 +70,10 @@ class Container:
                 timeout_seconds=settings.youtube_timeout_seconds,
             ),
             authenticator=authenticator or BackendAuthenticator(settings),
+            captions=CaptionCache(
+                directory=settings.youtube_captions_dir,
+                disk_ttl_seconds=settings.youtube_captions_disk_days * 86400,
+            ),
         )
 
     async def aclose(self) -> None:

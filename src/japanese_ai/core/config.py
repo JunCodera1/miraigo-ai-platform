@@ -50,6 +50,10 @@ class Settings(BaseSettings):
     # accept that) -------------------------------------------------------------------------
     youtube_captions_enabled: bool = False
     youtube_timeout_seconds: float = 20.0
+    # Captions already fetched are kept here and served again for this many days, so a video that was opened
+    # once keeps working after a restart and while YouTube blocks this server. None keeps them in memory only.
+    youtube_captions_dir: Path | None = Field(default=DEFAULT_DATA_DIR / "captions")
+    youtube_captions_disk_days: float = 30.0
     # Channels listed for shadowing; the packaged list is used when unset.
     youtube_channels_file: Path | None = None
 
@@ -90,7 +94,15 @@ class Settings(BaseSettings):
     # /tmp is RAM-backed.
     temp_dir: Path | None = None
 
-    @field_validator("models_dir", "models_file", "temp_dir", "dictionary_file", "tts_dir", mode="after")
+    @field_validator(
+        "models_dir",
+        "models_file",
+        "temp_dir",
+        "dictionary_file",
+        "tts_dir",
+        "youtube_captions_dir",
+        mode="after",
+    )
     @classmethod
     def _expand_home(cls, value: Path | None) -> Path | None:
         # ``~`` in .env files is not expanded by the shell.
