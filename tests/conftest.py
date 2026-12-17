@@ -80,6 +80,8 @@ def make_settings(**overrides) -> Settings:
         rate_limit_per_minute=1000,
         inference_rate_limit_per_minute=1000,
         models_dir=Path("/nonexistent/japanese-ai-test-models"),
+        # Tests must not read or write the real caption files.
+        youtube_captions_dir=None,
         _env_file=None,
     )
     base.update(overrides)
