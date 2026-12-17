@@ -13,7 +13,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from practice_engine import tasks
 from practice_engine.config import Settings, get_settings
 from practice_engine.errors import EngineError
-from practice_engine.llm import ClaudeLlm, Llm
+from practice_engine.llm import Llm, build_llm
 from practice_engine.schemas import (
     AnnotateRequest,
     ChatRequest,
@@ -29,7 +29,7 @@ SSE_HEADERS = {"Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "
 
 def create_app(llm: Llm | None = None, settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
-    llm = llm or ClaudeLlm(settings.request_timeout_seconds)
+    llm = llm or build_llm(settings.provider, settings.request_timeout_seconds)
     gate = asyncio.Semaphore(settings.max_concurrency)
     app = FastAPI(title="MiraiGo practice engine", docs_url=None, redoc_url=None)
 
